@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URURAL 2026 — Sistema de Gestión de Sedes y Personal</title>
+  <meta name="description" content="Panel de administración de la Universidad Rural de Guatemala. Gestión de sedes, personal, oferta académica y jefaturas regionales.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">U</div>
+      <div class="brand-text">
+        <h1>URURAL 2026</h1>
+        <span>Sistema de Gestión</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="#" class="nav-item active" data-target="dashboard">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span> Dashboard
+      </a>
+      
+      <div class="nav-section-label">GESTIÓN PRINCIPAL</div>
+      <a href="#" class="nav-item" data-target="sedes">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V5l6-3 6 3v9M5 14V9h6v5M1 14h14"/></svg></span> Directorio de Sedes
+      </a>
+      <a href="#" class="nav-item" data-target="personal">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3"/><path d="M2.5 14c.6-2.5 2.4-4 5.5-4s4.9 1.5 5.5 4"/></svg></span> Directorio de Personal
+      </a>
+      <a href="#" class="nav-item" data-target="oferta">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 14 5 8 8 2 5l6-3Z"/><path d="m4 7 4 2 4-2M4 10l4 2 4-2"/></svg></span> Oferta Académica
+      </a>
+      <a href="#" class="nav-item" data-target="laboratorios">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4l-3 6.5A1.5 1.5 0 0 0 4.3 15h7.4a1.5 1.5 0 0 0 1.3-2.5L10 6V2M5 2h6M5 10h6"/></svg></span> Aulas & Laboratorios
+      </a>
+      <a href="#" class="nav-item" data-target="otros" id="navOtros">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5l2.2 1.4"/></svg></span> Otros
+      </a>
+
+      <div class="nav-section-label">ADMINISTRACIÓN</div>
+      <a href="#" class="nav-item" data-target="carreras" id="navCarreras">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h8a2 2 0 0 1 2 2v10H5a2 2 0 0 0-2 2V2Z"/><path d="M3 14c0-1.1.9-2 2-2h8M6 5h4M6 8h4"/></svg></span> Catálogo de Carreras
+      </a>
+      <a href="#" class="nav-item" data-target="jefatura">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c.4-2.4 2-3.8 5-3.8s4.6 1.4 5 3.8M12 3v4M10 5h4"/></svg></span> Jefaturas & Permisos
+      </a>
+      <div class="nav-section-label">VISTAS DE REFERENCIA</div>
+      <a href="#" class="nav-item" data-target="referencias">
+        <span class="nav-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 6h12M6 6v8M10 6v8"/></svg></span> Vistas del Excel
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">
+        <span class="sidebar-footer-version">v2.0.6 — Agosto 2026</span>
+        <span class="sidebar-footer-copy">© URURAL Guatemala</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    
+    <!-- TOP NAVBAR -->
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <button class="btn-toggle-sidebar" id="btnToggleSidebar" title="Colapsar menú lateral">≡</button>
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="searchInput" placeholder="Buscar por nombre, dirección, correo, rol...">
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-outline" id="btnExportData" title="Exportar una tabla">Exportar</button>
+        <div class="user-selector">
+          <select id="regionSelector" class="region-dropdown">
+            <!-- Opciones dinámicas -->
+          </select>
+        </div>
+        <div class="admin-indicator" id="adminIndicator" style="display:none;">
+          <span class="pulse-dot"></span>
+          <span>Admin Global</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area">
+
+      <!-- ==================== PANEL 1: DASHBOARD ==================== -->
+      <section id="panel-dashboard" class="view-panel active">
+        <div class="page-header">
+          <div>
+            <h2>Dashboard Operativo</h2>
+            <p>Resumen ejecutivo y estado de gestión de la región activa.</p>
+          </div>
+          <div id="dashboardActions" style="display:none;">
+            <button class="btn btn-primary" id="btnDashAddSede">Nueva Sede</button>
+            <button class="btn btn-outline" id="btnDashAddPersonal" style="margin-left:8px;">Nuevo Personal</button>
+          </div>
+        </div>
+
+        <!-- BOSS BANNER -->
+        <div class="boss-banner" id="bossBanner">
+          <div class="boss-details">
+            <h3 id="bossBannerSubtitle">JEFATURA DE REGIÓN</h3>
+            <div class="boss-name" id="bossName">Cargando...</div>
+            <div class="boss-role" id="bossRole">
+              <span id="bossBadge" class="badge badge-titular">TITULAR</span>
+              <span id="bossContact">...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI GRID -->
+        <div class="kpi-grid">
+          <div class="kpi-card" id="kpiCardSedes" style="cursor:pointer;">
+            <div class="kpi-icon" style="background:rgba(59,130,246,0.12); color:var(--primary);">S</div>
+            <div class="kpi-info">
+              <h4>Total Sedes</h4>
+              <div class="val" id="kpi-sedes">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card" id="kpiCardActivas" style="cursor:pointer;">
+            <div class="kpi-icon" style="background:rgba(16,185,129,0.12); color:var(--accent-green);">✓</div>
+            <div class="kpi-info">
+              <h4>Sedes Activas</h4>
+              <div class="val" id="kpi-sedes-activas">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card" id="kpiCardPersonal" style="cursor:pointer;">
+            <div class="kpi-icon" style="background:rgba(245,158,11,0.12); color:var(--accent-gold);">P</div>
+            <div class="kpi-info">
+              <h4>Personal Asignado</h4>
+              <div class="val" id="kpi-personal">0</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:rgba(139,92,246,0.12); color:var(--accent-purple);">A</div>
+            <div class="kpi-info">
+              <h4>Carreras Activas</h4>
+              <div class="val" id="kpi-carreras">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN ESTADÍSTICAS GLOBALES PARA EL ADMIN -->
+        <section class="coverage-section" aria-labelledby="coverageTitle">
+          <div class="admin-section-header">
+            <h3 id="coverageTitle">Cobertura territorial</h3>
+            <p>Distribución de sedes activas, ubicaciones físicas y municipios atendidos.</p>
+          </div>
+          <div class="coverage-kpis">
+            <div class="coverage-kpi"><span class="coverage-dot green"></span><div><strong id="coverageActive">0</strong><small>Sedes activas</small></div></div>
+            <div class="coverage-kpi"><span class="coverage-dot blue"></span><div><strong id="coveragePhysical">0</strong><small>Sedes físicas</small></div></div>
+            <div class="coverage-kpi"><span class="coverage-dot gold"></span><div><strong id="coverageExonerated">0</strong><small>Sedes exoneradas</small></div></div>
+            <div class="coverage-kpi"><span class="coverage-dot purple"></span><div><strong id="coverageMunicipalities">0</strong><small>Municipios cubiertos</small></div></div>
+          </div>
+          <div class="coverage-grid">
+            <div class="coverage-map-card">
+              <div class="coverage-card-title"><strong>Mapa de sedes activas</strong><span id="coverageMapHint">Cada punto representa una sede con municipio identificado.</span></div>
+              <div class="coverage-map-wrap"><svg id="coverageMap" viewBox="0 0 100 100" role="img" aria-label="Mapa visual de sedes activas"></svg></div>
+              <div class="coverage-legend"><span><i class="legend-dot green"></i> Activa</span><span><i class="legend-dot gold"></i> Exonerada</span><span><i class="legend-dot gray"></i> Sin coordenadas</span></div>
+            </div>
+            <div class="coverage-insights-card">
+              <div class="coverage-card-title"><strong>Concentración por región</strong><span>Ordenada por sedes activas</span></div>
+              <div id="coverageInsights" class="coverage-insights"></div>
+            </div>
+          </div>
+        </section>
+
+        <div id="adminGlobalStats" style="display: none;">
+          <div class="admin-section-header">
+            <h3>Resumen Estadístico por Regiones</h3>
+            <p>Vista consolidada exclusiva del Administrador Global</p>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Región</th>
+                  <th>Nombre de Región</th>
+                  <th>Total Sedes</th>
+                  <th>Activas</th>
+                  <th>Inactivas</th>
+                  <th>Personal</th>
+                  <th>Coordinador / Jefe</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminStatsTbody">
+                <!-- Estadísticas regionales dinámicas -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 2: TABLA DE SEDES ==================== -->
+      <section id="panel-sedes" class="view-panel">
+        <div class="page-header">
+          <div>
+            <h2>Directorio de Sedes</h2>
+            <p id="sedesCount">Mostrando sedes</p>
+          </div>
+          <div class="page-header-actions" style="display:flex; gap:12px; align-items:center;">
+            <div class="col-selector-dropdown">
+              <button class="btn btn-outline btn-col-selector" id="btnColSelectorSedes">Columnas</button>
+              <div class="col-selector-menu" id="colMenuSedes">
+                <label><input type="checkbox" checked data-table="sedes" data-col="no_sede"> No. Sede</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="nombre_sede"> Nombre de Sede</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="municipio"> Municipio</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="direccion"> Dirección Física</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="secretarios"> Secretarios</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="telefonos"> Teléfonos</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="correo"> Correo</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="horario"> Horario</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="tipo"> Tipo Sede</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="condicion"> Condición</label>
+                <label><input type="checkbox" checked data-table="sedes" data-col="estado"> Estado</label>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btnNuevaSede">Agregar Nueva Sede</button>
+          </div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="tab-btn tab-btn-sede active" data-filter="ALL">Todas</button>
+          <button class="tab-btn tab-btn-sede" data-filter="ACTIVAS">Activas</button>
+          <button class="tab-btn tab-btn-sede" data-filter="INACTIVAS">Inactivas</button>
+          <button class="tab-btn tab-btn-sede" data-filter="FISICAS">Físicas</button>
+          <button class="tab-btn tab-btn-sede" data-filter="PROPIAS">Propias</button>
+          <button class="tab-btn tab-btn-sede" data-filter="ALQUILER">En Alquiler</button>
+          <button class="tab-btn tab-btn-sede" data-filter="EXONERADAS">Exoneradas</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-no_sede">
+                  <div class="header-filter-container">
+                    <span>No. Sede</span>
+                    <select id="filterColSedeNoSede" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Menor a Mayor</option>
+                      <option value="SORT_DESC">↓ Mayor a Menor</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-nombre_sede">
+                  <div class="header-filter-container">
+                    <span>Nombre de Sede</span>
+                    <select id="filterColSedeNombreSede" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Vacíos</option>
+                      <option value="FILTER_NOT_EMPTY">≄ No Vacíos</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-municipio">
+                  <div class="header-filter-container">
+                    <span>Municipio</span>
+                    <select id="filterColSedeMunicipio" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-direccion">
+                  <div class="header-filter-container">
+                    <span>Dirección Física</span>
+                    <select id="filterColSedeDireccion" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Vacíos (Sin Dir.)</option>
+                      <option value="FILTER_NOT_EMPTY">≄ Con Dirección</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-secretarios">
+                  <div class="header-filter-container">
+                    <span>Secretarios</span>
+                    <select id="filterColSedeSecretarios" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Sin Asignar</option>
+                      <option value="FILTER_NOT_EMPTY">≄ Con Asignado</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-telefonos">Teléfonos</th>
+                <th class="col-correo">Correo</th>
+                <th class="col-horario">Horario</th>
+                <th class="col-tipo">
+                  <div class="header-filter-container">
+                    <span>Tipo</span>
+                    <select id="filterColSedeTipo" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Vacíos</option>
+                      <option value="FILTER_NOT_EMPTY">≄ No Vacíos</option>
+                      <option value="propia">Propia</option>
+                      <option value="alquiler">Alquiler</option>
+                      <option value="exonerada">Exonerada</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-condicion">
+                  <div class="header-filter-container">
+                    <span>Condición</span>
+                    <select id="filterColSedeCondicion" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-estado">
+                  <div class="header-filter-container">
+                    <span>Estado</span>
+                    <select id="filterColSedeEstado" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="activa">Activas</option>
+                      <option value="inactiva">Inactivas</option>
+                    </select>
+                  </div>
+                </th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="sedesTbody">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 3: TABLA DE PERSONAL ==================== -->
+      <section id="panel-personal" class="view-panel">
+        <div class="page-header">
+          <div>
+            <h2>Directorio de Personal</h2>
+            <p id="personalCount">Mostrando equipo de trabajo</p>
+          </div>
+          <div class="page-header-actions" style="display:flex; gap:12px; align-items:center;">
+            <div class="col-selector-dropdown">
+              <button class="btn btn-outline btn-col-selector" id="btnColSelectorPersonal">Columnas</button>
+              <div class="col-selector-menu" id="colMenuPersonal">
+                <label><input type="checkbox" checked data-table="personal" data-col="id"> ID</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="nombre"> Nombre Completo</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="tipo"> Tipo</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="cargo"> Cargo / Rol</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="correo"> Correo Laboral</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="celular"> Celular</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="sedes"> Sedes Asignadas</label>
+                <label><input type="checkbox" checked data-table="personal" data-col="descanso"> Días de Descanso</label>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btnNuevoPersonal">Agregar Personal</button>
+            <button class="btn btn-danger" id="btnEliminarPersonal" style="display:none; margin-left:8px;">Eliminar Seleccionado</button>
+          </div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="tab-btn tab-btn-personal active" data-filter="ALL">Todos</button>
+          <button class="tab-btn tab-btn-personal" data-filter="SECRETARIOS">Secretarios</button>
+          <button class="tab-btn tab-btn-personal" data-filter="promotor">Promotores</button>
+          <button class="tab-btn tab-btn-personal" data-filter="docente">Docentes</button>
+          <button class="tab-btn tab-btn-personal" data-filter="enlace_municipal">Enlaces Municipales</button>
+          <button class="tab-btn tab-btn-personal" data-filter="MANTENIMIENTO">Mantenimiento</button>
+          <button class="tab-btn tab-btn-personal" data-filter="guardian">Guardianes</button>
+          <button class="tab-btn tab-btn-personal" data-filter="coordinador">Coordinadores</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-id">
+                  <div class="header-filter-container">
+                    <span>ID</span>
+                    <select id="filterColPersId" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Menor a Mayor</option>
+                      <option value="SORT_DESC">↓ Mayor a Menor</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-nombre">
+                  <div class="header-filter-container">
+                    <span>Nombre Completo</span>
+                    <select id="filterColPersNombre" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Vacíos</option>
+                      <option value="FILTER_NOT_EMPTY">≄ No Vacíos</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-tipo">
+                  <div class="header-filter-container">
+                    <span>Tipo</span>
+                    <select id="filterColPersTipo" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Vacíos</option>
+                      <option value="FILTER_NOT_EMPTY">≄ No Vacíos</option>
+                      <option value="secretario_municipal">Secretario Municipal</option>
+                      <option value="secretario_departamental">Secretario Departamental</option>
+                      <option value="promotor">Promotor</option>
+                      <option value="docente">Docente</option>
+                      <option value="enlace_municipal">Enlace Municipal</option>
+                      <option value="mantenimiento">Mantenimiento</option>
+                      <option value="conserje">Conserje</option>
+                      <option value="guardian">Guardián</option>
+                      <option value="coordinador">Coordinador</option>
+                    </select>
+                  </div>
+                </th>
+                <th class="col-cargo">Cargo / Rol</th>
+                <th class="col-correo">Correo Laboral</th>
+                <th class="col-celular">Celular</th>
+                <th class="col-sedes">Sedes Asignadas</th>
+                <th class="col-descanso">
+                  <div class="header-filter-container">
+                    <span>Descanso</span>
+                    <select id="filterColPersDescanso" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="FILTER_EMPTY">∅ Vacíos (Sin desc.)</option>
+                      <option value="FILTER_NOT_EMPTY">≄ Con descanso</option>
+                    </select>
+                  </div>
+                </th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="personalTbody">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 4: OFERTA ACADÉMICA ==================== -->
+      <section id="panel-oferta" class="view-panel">
+        <div class="page-header">
+          <div>
+            <h2>Oferta Académica por Sede</h2>
+            <p id="ofertaCount">Carreras disponibles desglosadas por jornada.</p>
+          </div>
+        </div>
+
+        <div class="oferta-grid" id="ofertaGrid">
+          <!-- Tarjetas dinámicas -->
+        </div>
+
+        <div class="empty-state" id="ofertaEmpty" style="display:none;">
+          <span class="empty-state-icon">—</span>
+          <h3>Sin oferta académica registrada</h3>
+          <p>No se encontraron sedes activas con oferta para la región seleccionada.</p>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 5: JEFATURAS ==================== -->
+      <section id="panel-jefatura" class="view-panel">
+        <div class="page-header">
+          <div>
+            <h2>Gestión de Jefaturas por Región</h2>
+            <p>Selección de Jefes regionales. <em>Acceso reservado a Administrador Global.</em></p>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Región</th>
+                <th>Nombre de Región</th>
+                <th>Jefe Actual</th>
+                <th>Estado</th>
+                <th>Asignar Jefe</th>
+              </tr>
+            </thead>
+            <tbody id="jefaturaTbody">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 6: CATÁLOGO DE CARRERAS ==================== -->
+      <section id="panel-carreras" class="view-panel">
+        <div class="page-header">
+          <div>
+            <h2>Catálogo Maestro de Carreras</h2>
+            <p>Carreras universitarias a nivel institucional. <em>Acceso reservado a Administrador Global.</em></p>
+          </div>
+          <button class="btn btn-primary" id="btnNuevaCarrera">Agregar Carrera</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:140px;">ID Carrera</th>
+                <th>Nombre de la Carrera</th>
+                <th>Sedes que la Imparten</th>
+                <th style="width:180px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="carrerasTbody">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 7: AULAS & LABORATORIOS ==================== -->
+      <section id="panel-laboratorios" class="view-panel">
+        <div class="page-header">
+          <div>
+            <h2>Directorio de Aulas y Laboratorios</h2>
+            <p id="laboratoriosCount">Mostrando aulas de presencialidad y laboratorios</p>
+          </div>
+          <button class="btn btn-primary" id="btnNuevoLaboratorio">Agregar Instalación</button>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="tab-btn tab-btn-lab active" data-filter="ALL">Todos</button>
+          <button class="tab-btn tab-btn-lab" data-filter="aula_presencial">Aulas Presenciales</button>
+          <button class="tab-btn tab-btn-lab" data-filter="lab_artes">Laboratorios de Artes</button>
+          <button class="tab-btn tab-btn-lab" data-filter="lab_ciencias">Laboratorios de Ciencias</button>
+          <button class="tab-btn tab-btn-lab" data-filter="lab_artes_ciencias">Artes y Ciencias</button>
+          <button class="tab-btn tab-btn-lab" data-filter="EXTERNO">Alquilados (Externos)</button>
+          <button class="tab-btn tab-btn-lab" data-filter="INTERNO">En la Sede</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>
+                  <div class="header-filter-container">
+                    <span>ID</span>
+                    <select id="filterColLabId" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Menor a Mayor</option>
+                      <option value="SORT_DESC">↓ Mayor a Menor</option>
+                    </select>
+                  </div>
+                </th>
+                <th>
+                  <div class="header-filter-container">
+                    <span>Sede Asociada</span>
+                    <select id="filterColLabSede" class="col-header-filter">
+                      <option value="ALL">Todas</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                    </select>
+                  </div>
+                </th>
+                <th>
+                  <div class="header-filter-container">
+                    <span>Municipio</span>
+                    <select id="filterColLabMuni" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                    </select>
+                  </div>
+                </th>
+                <th>
+                  <div class="header-filter-container">
+                    <span>Tipo de Instalación</span>
+                    <select id="filterColLabTipo" class="col-header-filter">
+                      <option value="ALL">Todos</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="aula_presencial">Aula Presencial</option>
+                      <option value="lab_artes">Lab. Artes</option>
+                      <option value="lab_ciencias">Lab. Ciencias</option>
+                      <option value="lab_artes_ciencias">Lab. Artes y Ciencias</option>
+                    </select>
+                  </div>
+                </th>
+                <th>
+                  <div class="header-filter-container">
+                    <span>Ubicación</span>
+                    <select id="filterColLabUbicacion" class="col-header-filter">
+                      <option value="ALL">Todas</option>
+                      <option value="SORT_ASC">↑ Ordenar A-Z</option>
+                      <option value="SORT_DESC">↓ Ordenar Z-A</option>
+                      <option value="interno">En la Sede</option>
+                      <option value="externo">Ubicación Externa</option>
+                    </select>
+                  </div>
+                </th>
+                <th>Dirección Física</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="laboratoriosTbody">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL: SEDES SIN REGIÓN ==================== -->
+      <section id="panel-otros" class="view-panel">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow">CATÁLOGO ESPECIAL</span>
+            <h2>Otros</h2>
+            <p class="other-scope-note">Solo categorías globales fuera de las regiones: Cursos Libres, Extranjeros y Diplomado CPA.</p>
+            <p>Sedes conservadas en el catálogo que todavía no tienen una región operativa asignada.</p>
+          </div>
+          <div class="page-header-actions">
+            <span class="status-summary" id="otrosCount">0 sedes sin región</span>
+          </div>
+        </div>
+        <div class="callout callout-warning">
+          <strong>Revisión pendiente de asignación territorial</strong>
+          <span>Estas sedes pueden ser históricas, especiales o de apoyo. No se eliminan porque conservan su código único para promotores, enlaces y reportes.</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombre de sede</th>
+                <th>Municipio</th>
+                <th>Departamento</th>
+                <th>Estado</th>
+                <th>Condición</th>
+                <th>Observaciones</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="otrosTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+      <!-- ==================== PANEL: VISTAS DE REFERENCIA ==================== -->
+      <section id="panel-referencias" class="view-panel">
+        <div class="page-header">
+          <div>
+            <span class="eyebrow">REFERENCIA DEL ARCHIVO ANTIGUO</span>
+            <h2>Vistas del Excel</h2>
+            <p>Consultas de referencia para conservar lo que ya funcionaba en la base antigua. No reemplazan las tablas maestras.</p>
+          </div>
+          <button class="btn btn-outline" id="btnExportReference">Exportar vista</button>
+        </div>
+        <div class="reference-grid" id="referenceCards"></div>
+        <div class="reference-toolbar"><label for="referenceViewSelect">Vista seleccionada</label><select id="referenceViewSelect" class="form-control"></select></div>
+        <div class="table-responsive reference-table-wrap"><table class="data-table"><thead id="referenceHead"></thead><tbody id="referenceBody"></tbody></table></div>
+      </section>
+
+  <!-- ==================== MODAL SEDE (CREAR/EDITAR) ==================== -->
+  <div class="modal-overlay" id="modalSede">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><span id="sedeModalTitle">Sede</span> <span id="editSedeNo" style="color:var(--text-dim);font-size:14px;margin-left:8px;"></span></h3>
+        <button class="close-btn" id="closeModalSede">&times;</button>
+      </div>
+
+      <form id="formEditSede">
+        <input type="hidden" id="sedeIdInput">
+        
+        <div class="form-group">
+          <label>Nombre de la Sede</label>
+          <input type="text" class="form-control" id="sedeNombreInput" required>
+        </div>
+
+        <div class="form-group">
+          <label>Dirección Física</label>
+          <input type="text" class="form-control" id="sedeDireccionInput">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Teléfono Planta</label>
+            <input type="text" class="form-control" id="sedeTel1Input">
+          </div>
+          <div class="form-group">
+            <label>Teléfono Secundario</label>
+            <input type="text" class="form-control" id="sedeTel2Input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Correo Electrónico de Sede</label>
+          <input type="email" class="form-control" id="sedeCorreoInput">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Horario Apertura</label>
+            <input type="text" class="form-control" id="sedeHorarioInInput" placeholder="08:00">
+          </div>
+          <div class="form-group">
+            <label>Horario Cierre</label>
+            <input type="text" class="form-control" id="sedeHorarioFinInput" placeholder="17:00">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo de Sede</label>
+            <select class="form-control" id="sedeTipoInput">
+              <option value="alquiler">Alquiler</option>
+              <option value="propia">Propia</option>
+              <option value="exonerada">Exonerada</option>
+              <option value="lab_presencial">Laboratorio Presencial</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:8px;">
+            <label class="checkbox-group">
+              <input type="checkbox" id="sedeActivaCheckbox">
+              <span>Sede Activa / Abierta</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Secretarios Asignados a esta Sede</label>
+          <div id="sedeSecretariosCheckboxes" class="checkbox-list-container">
+            <!-- Checkboxes dinámicos -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('modalSede').classList.remove('active')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PERSONAL (CREAR/EDITAR) ==================== -->
+  <div class="modal-overlay" id="modalPersonal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><span id="personalModalTitle">Personal</span> <span id="editPersonalName" style="color:var(--text-dim);font-size:14px;margin-left:8px;"></span></h3>
+        <button class="close-btn" id="closeModalPersonal">&times;</button>
+      </div>
+
+      <form id="formEditPersonal">
+        <input type="hidden" id="personalIdInput">
+
+        <div class="form-group">
+          <label>Nombre Completo</label>
+          <input type="text" class="form-control" id="personalNombreInput" required>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo / Categoría</label>
+          <select class="form-control" id="personalTipoInput">
+            <option value="secretario_municipal">Secretario Municipal</option>
+            <option value="secretario_departamental">Secretario Departamental</option>
+            <option value="promotor">Promotor</option>
+            <option value="docente">Docente</option>
+            <option value="mantenimiento">Mantenimiento</option>
+            <option value="conserje">Conserje</option>
+            <option value="guardian">Guardián</option>
+            <option value="enlace_municipal">Enlace Municipal</option>
+            <option value="coordinador">Coordinador de Región</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Cargo Específico (Opcional)</label>
+          <input type="text" class="form-control" id="personalCargoInput" placeholder="Ej. Secretario Encargado">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Celular</label>
+            <input type="text" class="form-control" id="personalCelularInput">
+          </div>
+          <div class="form-group">
+            <label>Correo Laboral</label>
+            <input type="email" class="form-control" id="personalCorreoInput">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Días de Descanso</label>
+          <input type="text" class="form-control" id="personalDescansoInput" placeholder="Ej. Domingo y Lunes">
+        </div>
+
+        <div class="form-group">
+          <label>Sedes Asignadas (Lugares de Trabajo)</label>
+          <div id="personalSedesCheckboxes" class="checkbox-list-container">
+            <!-- Checkboxes dinámicos -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('modalPersonal').classList.remove('active')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CARRERA (ADMIN) ==================== -->
+  <div class="modal-overlay" id="modalCarrera">
+    <div class="modal-content" style="max-width:500px;">
+      <div class="modal-header">
+        <h3><span id="carreraModalTitle">Carrera</span></h3>
+        <button class="close-btn" id="closeModalCarrera">&times;</button>
+      </div>
+
+      <form id="formEditCarrera">
+        <input type="hidden" id="carreraIdInput">
+
+        <div class="form-group">
+          <label>Nombre de la Carrera</label>
+          <input type="text" class="form-control" id="carreraNombreInput" required placeholder="Ej. Licenciatura en Administración de Empresas">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('modalCarrera').classList.remove('active')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Carrera</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL OFERTA ACADÉMICA DE SEDE ==================== -->
+  <div class="modal-overlay" id="modalOfertaSede">
+    <div class="modal-content" style="max-width:720px;">
+      <div class="modal-header">
+        <h3>Editar Oferta Académica: <span id="ofertaSedeNombre" style="color:var(--primary);"></span></h3>
+        <button class="close-btn" id="closeModalOfertaSede">&times;</button>
+      </div>
+
+      <form id="formEditOfertaSede">
+        <input type="hidden" id="ofertaSedeIdInput">
+
+        <div style="margin-bottom:15px; font-size:13px; color:var(--text-dim);">
+          Selecciona las jornadas en las que se imparte cada carrera en esta sede.
+        </div>
+
+        <!-- LISTADO DE CARRERAS CON SUS JORNADAS -->
+        <div style="max-height:400px; overflow-y:auto; border:1px solid var(--border-color); border-radius:var(--radius-md); background:var(--table-header-bg);">
+          <table class="data-table" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Carrera</th>
+                <th style="width:110px; text-align:center;">Entre Semana</th>
+                <th style="width:100px; text-align:center;">Sábado</th>
+                <th style="width:100px; text-align:center;">Domingo</th>
+              </tr>
+            </thead>
+            <tbody id="ofertaSedeModalTbody">
+              <!-- Cargado dinámicamente con JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('modalOfertaSede').classList.remove('active')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Oferta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LABORATORIO (CREAR/EDITAR) ==================== -->
+  <div class="modal-overlay" id="modalLaboratorio">
+    <div class="modal-content" style="max-width:500px;">
+      <div class="modal-header">
+        <h3><span id="labModalTitle">Instalación</span> <span id="editLabNo" style="color:var(--text-muted);font-size:14px;margin-left:8px;"></span></h3>
+        <button class="close-btn" id="closeModalLaboratorio">&times;</button>
+      </div>
+
+      <form id="formEditLaboratorio">
+        <input type="hidden" id="labIdInput">
+
+        <div class="form-group">
+          <label>Sede Asociada</label>
+          <select class="form-control" id="labSedeSelect" required>
+            <!-- Cargar sedes dinámicamente -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Instalación</label>
+          <select class="form-control" id="labTipoInput" required>
+            <option value="aula_presencial">Aula de Presencialidad</option>
+            <option value="lab_artes">Laboratorio de Artes</option>
+            <option value="lab_ciencias">Laboratorio de Ciencias</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-group" style="margin-bottom:12px; cursor:pointer; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="labEnSedeCheckbox" checked style="width:18px; height:18px; cursor:pointer;">
+            <span>¿Está ubicado dentro de la misma Sede?</span>
+          </label>
+        </div>
+
+        <div class="form-group" id="labDireccionGroup" style="display:none;">
+          <label>Dirección Física del Alquiler (Ubicación Externa)</label>
+          <input type="text" class="form-control" id="labDireccionInput" placeholder="Ej. 4ta Avenida 3-15, Zona 2">
+        </div>
+
+        <div class="modal-footer" style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('modalLaboratorio').classList.remove('active')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Instalación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ARCHIVOS DE DATOS Y LÓGICA -->
+  <script src="app_data.js"></script>
+  <script src="physical-data.js"></script>
+  <script src="guatemala-departamentos.js"></script>
+  <script src="operational-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
